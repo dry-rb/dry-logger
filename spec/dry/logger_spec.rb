@@ -95,6 +95,54 @@ RSpec.describe Dry::Logger do
 
       expect(output).to match("newprog: #{message} test=true")
     end
+
+    # When the block returns a message (above), the first argument becomes the progname, as with
+    # Ruby's Logger. When the block returns a payload, the block does not give a message, so the
+    # first argument stays as the message, and the progname does not change.
+    #
+    # This lets you build a payload lazily, only when the level allows the entry:
+    #
+    #   logger.error(exception) { {path: request.path} }
+    context "when the block returns a payload" do
+      subject(:logger) { Dry.Logger(:test, stream: stream, formatter: :json) }
+
+      let(:log) { JSON.parse(output) }
+
+      it "keeps a string first argument as the message, and the logger ID as the progname" do
+        logger.info("hello") { {path: "/x"} }
+
+        expect(log).to include("progname" => "test", "message" => "hello", "path" => "/x")
+      end
+
+      it "keeps an exception first argument as the exception, and the logger ID as the progname" do
+        logger.error(RuntimeError.new("boom")) { {path: "/x"} }
+
+        expect(log).to include(
+          "progname" => "test",
+          "exception" => "RuntimeError",
+          "message" => "boom",
+          "path" => "/x"
+        )
+      end
+
+      it "replaces the progname with the progname: keyword argument" do
+        logger.info("hello", progname: "newprog") { {path: "/x"} }
+
+        expect(log).to include("progname" => "newprog", "message" => "hello", "path" => "/x")
+      end
+
+      it "merges the block's payload into the keyword payload" do
+        logger.info("hello", verb: "GET") { {path: "/x"} }
+
+        expect(log).to include("message" => "hello", "verb" => "GET", "path" => "/x")
+      end
+
+      it "uses the block's value when a key is in both payloads" do
+        logger.info("hello", path: "/keyword") { {path: "/block"} }
+
+        expect(log).to include("path" => "/block")
+      end
+    end
   end
 
   context "adding backends via block only" do
