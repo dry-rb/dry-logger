@@ -10,7 +10,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
-- In `#log` and the log level methods (`#info`, `#error`, and so on), when you give a block that returns a payload Hash, the first argument is now treated as the message, and the progname stays as the logger's ID. Before, the first argument also became the progname. (@timriley)
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+[Unreleased]: https://github.com/dry-rb/dry-logger/compare/v1.4.0...main
+
+## [1.4.0] - 2026-12-12
+
+### Changed
+
+- In `#log` and the log level methods (`#info`, `#error`, etc.), when you give a block that returns a payload Hash, the first argument is now treated as the message, and the progname stays as the logger's ID. Before, the first argument also became the progname. (@timriley in #44)
 
   ```ruby
   logger = Dry.Logger(:my_app, formatter: :json)
@@ -25,7 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   ```
 
   To set a progname with a payload block, use the `progname:` keyword argument. A block that returns a message (not a Hash) still makes the first argument the progname, as with Ruby's `Logger`.
-- In the log level methods and `#log`, when you give both keyword arguments and a block that returns a payload Hash, the two payloads are now merged. Before, the block's payload replaced the keyword payload. If a key is in both, the block's value is used. (@timriley)
+- In the log level methods and `#log`, when you give both keyword arguments and a block that returns a payload Hash, the two payloads are now merged. Before, the block's payload replaced the keyword payload. If a key is in both, the block's value is used. (@timriley in #44)
 
   ```ruby
   logger.info("hello", verb: "GET") { {path: "/x"} }
@@ -33,15 +47,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   # After:  {...,"message":"hello","verb":"GET","path":"/x"}
   ```
 
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
-
-[Unreleased]: https://github.com/dry-rb/dry-logger/compare/v1.3.1...main
+[1.4.0]: https://github.com/dry-rb/dry-logger/compare/v1.3.1...v1.4.0
 
 ## [1.3.1] - 2026-11-24
 
