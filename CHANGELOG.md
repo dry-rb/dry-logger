@@ -10,6 +10,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- In `#log` and the log level methods (`#info`, `#error`, and so on), when you give a block that returns a payload Hash, the first argument is now treated as the message, and the progname stays as the logger's ID. Before, the first argument also became the progname. (@timriley)
+
+  ```ruby
+  logger = Dry.Logger(:my_app, formatter: :json)
+
+  logger.error(RuntimeError.new("boom")) { {path: "/x"} }
+  # Before: {"progname":"boom",...,"path":"/x","exception":"RuntimeError","message":"boom",...}
+  # After:  {"progname":"my_app",...,"path":"/x","exception":"RuntimeError","message":"boom",...}
+
+  logger.info("hello") { {path: "/x"} }
+  # Before: {"progname":"hello",...,"message":"hello","path":"/x"}
+  # After:  {"progname":"my_app",...,"message":"hello","path":"/x"}
+  ```
+
+  To set a progname with a payload block, use the `progname:` keyword argument. A block that returns a message (not a Hash) still makes the first argument the progname, as with Ruby's `Logger`.
+- In the log level methods and `#log`, when you give both keyword arguments and a block that returns a payload Hash, the two payloads are now merged. Before, the block's payload replaced the keyword payload. If a key is in both, the block's value is used. (@timriley)
+
+  ```ruby
+  logger.info("hello", verb: "GET") { {path: "/x"} }
+  # Before: {...,"message":"hello","path":"/x"}
+  # After:  {...,"message":"hello","verb":"GET","path":"/x"}
+  ```
+
 ### Deprecated
 
 ### Removed

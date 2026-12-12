@@ -164,8 +164,14 @@ module Dry
       # @example logging a message
       #   logger.log(:info, "Hello World")
       #
-      # @example logging a message by passing a block
+      # @example logging a message by passing a block (the argument becomes the progname)
       #   logger.log(:debug, "Sidecar") { "Hello World" }
+      #
+      # @example logging a message and a payload built by a block
+      #   logger.log(:info, "User index request") { {verb: "GET", path: "/users"} }
+      #
+      # @example logging an exception and a payload built by a block
+      #   logger.log(:error, e) { {verb: "GET", path: "/users"} }
       #
       # @example logging payload
       #   logger.log(:info, verb: "GET", path: "/users")
@@ -185,7 +191,9 @@ module Dry
       # @param [String] message Optional message
       # @param [Hash] payload Optional log entry payload
       # @yield
-      # @yieldreturn [String] Message to be logged
+      # @yieldreturn [String, Hash] Message to be logged, or the payload. A message makes the
+      #   `message` argument the progname. A payload leaves the `message` argument as the message,
+      #   and is merged into the `payload` keyword arguments (the block's values win).
       #
       # @since 1.0.0
       # @return [true]
@@ -197,11 +205,14 @@ module Dry
         when Hash then log(severity, **message, &block)
         else
           if block
-            progname = message
             block_result = block.call
-            case block_result
-            when Hash then payload = block_result
+
+            if block_result.is_a?(Hash)
+              # A payload block leaves the message as given, and adds to any keyword payload.
+              payload = {**payload, **block_result}
             else
+              # A message block makes the given argument the progname, as with Ruby's Logger.
+              progname = message
               message = block_result
             end
           end
